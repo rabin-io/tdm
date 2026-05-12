@@ -41,9 +41,25 @@ While I'm not in any way abandoning this project, I don't have as much time as I
  - built-in OTA server
  - and much more! (you're welcome to post feature requests)
 
-# Requirements and installation instructions
+# Running
 
-See the [wiki article](https://github.com/jziolkowski/tdm/wiki/Prerequisites-installation-and-running)
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python -m tdmgr.run
+```
+
+# Testing
+
+```bash
+pip install -r requirements_dev.txt
+pytest
+```
+
+# More info
+
+See the [wiki](https://github.com/jziolkowski/tdm/wiki/Prerequisites-installation-and-running) for detailed installation instructions.
 
 Uses free icons from [Icons8](https://icons8.com)
 
