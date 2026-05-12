@@ -127,6 +127,7 @@ class StatusMQTSchema(StatusBaseModel):
     MqttCount: Optional[int] = None
     MqttHost: str
     MqttPort: int
+    MqttTLS: Optional[int] = None
     MqttType: Optional[int] = None
     MqttUser: str
     SOCKET_TIMEOUT: Optional[int] = None
@@ -194,8 +195,10 @@ class StateSTSBaseSchema(StatusBaseModel):
     Color: Optional[str] = None
     CT: Optional[int] = None
     Fade: Optional[str] = None
+    Hostname: Optional[str] = None
     HSBColor: Optional[str] = None
     Heap: Optional[int] = None
+    IPAddress: Optional[str] = None
     LedTable: Optional[str] = None
     LoadAvg: Optional[int] = None
     MqttCount: Optional[int] = None
