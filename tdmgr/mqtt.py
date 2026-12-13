@@ -17,6 +17,12 @@ MQTT_PATH_REGEX = "[^+#*>$/]+"  # all symbols accepted except forbidden by MQTT 
 
 DEFAULT_PREFIXES = ["tele", "stat"]
 
+TLS_VERSIONS = {
+    "TLSv1.2": ssl.TLSVersion.TLSv1_2,
+    "TLSv1.1": ssl.TLSVersion.TLSv1_1,
+    "TLSv1": ssl.TLSVersion.TLSv1,
+}
+
 DEFAULT_PATTERNS = [
     "%prefix%/%topic%/",  # = %prefix%/%topic% (Tasmota default)
     "%topic%/%prefix%/",  # = %topic%/%prefix% (Tasmota with SetOption19 enabled for
@@ -139,7 +145,7 @@ class MqttClient(QObject):
         self.m_tls_is_set = False
         self.ssl = False
         self.m_tls_insecure = True
-        self.m_tls_version = ssl.PROTOCOL_TLSv1_2
+        self.m_tls_version = "TLSv1.2"
         self.m_cert_file = "/cert/cert/ca.crt"
         self.m_keepAlive = 60
         self.m_cleanSession = True
@@ -233,11 +239,16 @@ class MqttClient(QObject):
             try:
                 # TLS setup
                 if self.ssl and not self.m_tls_is_set:
+                    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                    context.minimum_version = TLS_VERSIONS.get(
+                        self.m_tls_version, ssl.TLSVersion.TLSv1_2
+                    )
                     if self.m_tls_insecure:
-                        self.m_client.tls_set(tls_version=self.m_tls_version)
+                        context.load_default_certs()
                     else:
-                        self.m_client.tls_set(self.m_cert_file, tls_version=self.m_tls_version)
+                        context.load_verify_locations(self.m_cert_file)
 
+                    self.m_client.tls_set_context(context)
                     self.m_client.tls_insecure_set(self.m_tls_insecure)
                     self.m_tls_is_set = True
 

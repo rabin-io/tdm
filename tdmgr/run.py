@@ -3,6 +3,7 @@ import argparse
 import logging
 import os
 import pathlib
+import re
 import sys
 from logging.handlers import TimedRotatingFileHandler
 
@@ -37,12 +38,45 @@ def configure_logging(args) -> None:
     )
 
 
+LEGACY_SSL_METHOD_MAP = {"3": "TLSv1", "4": "TLSv1.1", "5": "TLSv1.2"}
+LEGACY_TLS_VARIANT_RE = re.compile(r"^tls_version=@Variant\([^\r\n]*\)", re.MULTILINE)
+
+
+def _migrate_legacy_tls_version(path: str) -> bool:
+    """Replace pickled ssl._SSLMethod QVariant entries that crash QSettings on Python 3.15+."""
+    if not os.path.isfile(path):
+        return False
+    with open(path, "r", encoding="utf-8", errors="surrogateescape") as f:
+        content = f.read()
+
+    def replace(match: re.Match) -> str:
+        method = re.search(r"K\\x0?([345])", match.group(0))
+        version = LEGACY_SSL_METHOD_MAP.get(method.group(1), "TLSv1.2") if method else "TLSv1.2"
+        return f"tls_version={version}"
+
+    updated, count = LEGACY_TLS_VARIANT_RE.subn(replace, content)
+    if not count:
+        return False
+    with open(path, "w", encoding="utf-8", errors="surrogateescape") as f:
+        f.write(updated)
+    return True
+
+
 def get_settings(args: argparse.Namespace, filename: str) -> QSettings:
-    if args.local:
-        return QSettings(filename, QSettings.IniFormat)
-    if args.config_location:
-        return QSettings(os.path.join(args.config_location, filename), QSettings.IniFormat)
-    return QSettings(QSettings.IniFormat, QSettings.UserScope, "tdm", filename)
+    def open_settings() -> QSettings:
+        if args.local:
+            return QSettings(filename, QSettings.IniFormat)
+        if args.config_location:
+            return QSettings(os.path.join(args.config_location, filename), QSettings.IniFormat)
+        return QSettings(QSettings.IniFormat, QSettings.UserScope, "tdm", filename)
+
+    settings = open_settings()
+    path = settings.fileName()
+    if os.path.isfile(path):
+        del settings
+        _migrate_legacy_tls_version(path)
+        return open_settings()
+    return settings
 
 
 def setup_parser() -> argparse.ArgumentParser:

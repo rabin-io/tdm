@@ -1,5 +1,4 @@
 import random
-import ssl
 import string
 
 from PyQt5.QtWidgets import (
@@ -34,9 +33,8 @@ class BrokerDialog(QDialog):
         self.tls_insecure.setChecked(self.settings.value("tls_insecure", False, bool))
 
         self.tls_version = QComboBox(self)
-        self.tls_version.addItem("TLSv1.2", ssl.PROTOCOL_TLSv1_2)
-        self.tls_version.addItem("TLSv1.1", ssl.PROTOCOL_TLSv1_1)
-        self.tls_version.addItem("TLSv1", ssl.PROTOCOL_TLSv1)
+        self.tls_version.addItems(["TLSv1.2", "TLSv1.1", "TLSv1"])
+        self.tls_version.setCurrentText(self.settings.value("tls_version", "TLSv1.2", str))
 
         tlsLayout.addRow("Use tls", self.use_tls)
         tlsLayout.addRow("Cert file", self.tls_file)
@@ -99,14 +97,10 @@ class BrokerDialog(QDialog):
         self.settings.setValue("tls", self.use_tls.isChecked())
         self.settings.setValue("tls_file", self.tls_file.text())
         self.settings.setValue("tls_insecure", self.tls_insecure.isChecked())
-        if self.tls_version.currentText() == "TLSv1.2":
-            self.settings.setValue("tls_version", ssl.PROTOCOL_TLSv1_2)
-        elif self.tls_version.currentText() == "TLSv1.1  ":
-            self.settings.setValue("tls_version", ssl.PROTOCOL_TLSv1_1)
-        elif self.tls_version.currentText() == "TLSv1":
-            self.settings.setValue("tls_version", ssl.PROTOCOL_TLSv1)
+        self.settings.setValue("tls_version", self.tls_version.currentText())
 
         # self.settings.setValue("client_id", self.clientId.text())
+
         self.settings.sync()
         self.done(QDialog.Accepted)
 

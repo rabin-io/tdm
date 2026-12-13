@@ -232,7 +232,8 @@ class MainWindow(QMainWindow):
         self.broker_tls = self.settings.value("tls", False, bool)
         self.broker_tls_file = self.settings.value("tls_file", "", str)
         self.broker_tls_insecure = self.settings.value("tls_insecure", False, bool)
-        self.broker_tls_version = self.settings.value("tls_version")
+        self.broker_tls_version = self.settings.value("tls_version", "TLSv1.2", str)
+
         self.broker_hostname = self.settings.value("hostname", "localhost")
         self.broker_port = self.settings.value("port", 1883, int)
         self.broker_username = self.settings.value("username")
